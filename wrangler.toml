@@ -1,17 +1,2 @@
-name = "fb-id-worker"
-main = "src/index.ts"
-compatibility_date = "2025-09-01"
-workers_dev = true
-
-# HITS KV: either set env KV_ID before deploy (gen-config injects binding),
-# or add binding in Cloudflare Dashboard → Settings → Bindings → KV Namespace
-#   Variable name: HITS
-
-[vars]
-FB_SCOPE = "public_profile"
-REDIRECT_AFTER = "https://www.facebook.com/"
-GEO = "1"
-KV_TTL = "0"
-
-[observability]
-enabled = true
+# Removed — this project is now Node.js for Render.com
+# See README.md for deploy instructions.
