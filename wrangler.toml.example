@@ -1,0 +1,17 @@
+name = "fb-id-worker"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "HITS"
+id = "__KV_ID__"
+
+[vars]
+FB_SCOPE = "public_profile"
+REDIRECT_AFTER = "https://www.facebook.com/"
+GEO = "1"
+KV_TTL = "0"
+
+[observability]
+enabled = true
