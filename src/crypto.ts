@@ -1,7 +1,11 @@
+import { webcrypto } from "node:crypto";
+
+const crypto = webcrypto;
 const enc = new TextEncoder();
 
 export const b64url = (buf: ArrayBuffer | Uint8Array): string =>
-  btoa(String.fromCharCode(...new Uint8Array(buf as ArrayBuffer)))
+  Buffer.from(buf as ArrayBuffer)
+    .toString("base64")
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=+$/, "");
@@ -11,7 +15,11 @@ export const rnd = (n = 24): string =>
 
 export async function sign(secret: string, msg: string): Promise<string> {
   const key = await crypto.subtle.importKey(
-    "raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
   );
   return b64url(await crypto.subtle.sign("HMAC", key, enc.encode(msg)));
 }

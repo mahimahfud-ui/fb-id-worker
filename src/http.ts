@@ -1,52 +1,28 @@
-import type { Env } from "./types";
-
-export const html = (body: string, status = 200): Response =>
-  new Response(body, {
-    status,
-    headers: {
-      "Content-Type": "text/html;charset=utf-8",
-      "X-Robots-Tag": "noindex",
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "no-referrer-when-downgrade",
-    },
-  });
-
-export const json = (o: unknown, status = 200): Response =>
-  new Response(JSON.stringify(o, null, 2), {
-    status,
-    headers: { "Content-Type": "application/json", "X-Robots-Tag": "noindex" },
-  });
-
-export const getCookie = (req: Request, name: string): string =>
-  (req.headers.get("Cookie") || "")
-    .split(/;\s*/)
-    .find((c) => c.startsWith(name + "="))
-    ?.slice(name.length + 1) || "";
-
-export const sessionCookie = (value: string, max = 600): string =>
-  `s=${value}; Path=/; Max-Age=${max}; HttpOnly; Secure; SameSite=Lax`;
-
-export const clearCookie = (): string => "s=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax";
-
-export const ipOf = (req: Request): string =>
-  req.headers.get("CF-Connecting-IP") || "?";
+import type { Request } from "express";
+import type { Env } from "./types.js";
 
 export const deviceOf = (ua: string): string =>
   /mobile|android|iphone|ipad/i.test(ua) ? "mobile" : "desktop";
 
-export const geoOf = (req: Request, env: Env): string => {
-  if (env.GEO === "0") return "-";
-  const cf = ((req as unknown as { cf?: Record<string, unknown> }).cf) || {};
-  return (
-    [cf.city, cf.region, cf.country, cf.asn && `AS${cf.asn}`]
-      .filter(Boolean)
-      .join(", ") || "-"
-  );
+export const ipOf = (req: Request): string => {
+  const xf = req.headers["x-forwarded-for"];
+  if (typeof xf === "string" && xf.length) return xf.split(",")[0].trim();
+  if (Array.isArray(xf) && xf[0]) return xf[0].split(",")[0].trim();
+  return req.ip || req.socket.remoteAddress || "?";
 };
 
-export const origin = (req: Request, env: Env): string =>
-  env.BASE_URL?.replace(/\/+$/, "") || new URL(req.url).origin;
+export const geoOf = (_req: Request, env: Env): string => {
+  if (env.GEO === "0") return "-";
+  // No Cloudflare geo on Render. Can be extended later with a free IP API.
+  return "-";
+};
+
+export const origin = (req: Request, env: Env): string => {
+  if (env.BASE_URL) return env.BASE_URL.replace(/\/+$/, "");
+  const proto = (req.headers["x-forwarded-proto"] as string) || req.protocol || "https";
+  const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost";
+  return `${proto}://${host}`;
+};
 
 export function safeRedirect(value: string | undefined, fallback: string): string {
   if (!value) return fallback;

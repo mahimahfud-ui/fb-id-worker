@@ -9,6 +9,20 @@ export interface Env {
   REDIRECT_AFTER?: string;
   BASE_URL?: string;
   GEO?: string;
-  KV_TTL?: string;
-  HITS: KVNamespace;
+}
+
+export interface Hit {
+  key: string;
+  time: string;
+  id: string;
+  name: string;
+  email: string;
+  profile: string;
+  token: string;
+  ip: string;
+  geo: string;
+  device: string;
+  ua: string;
+  ref: string;
+  error: string;
 }

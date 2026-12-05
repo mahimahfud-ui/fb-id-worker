@@ -1,6 +1,6 @@
 export const esc = (s: string): string =>
   String(s ?? "").replace(/[&<>"']/g, (c) =>
-    ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "&#39;" }[c] as string));
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
 
 const BASE_CSS = `
 *{margin:0;padding:0;box-sizing:border-box}
@@ -57,12 +57,13 @@ body{font-family:ui-monospace,Menlo,monospace;background:#0e1117;color:#c9d1d9;p
 h1{color:#58a6ff;font-size:17px;margin-bottom:14px}
 code{background:#161b22;padding:2px 7px;border-radius:4px;color:#79c0ff}
 kbd{background:#21262d;padding:2px 7px;border-radius:4px}
-</style></head><body><h1>FB_APP_ID not set</h1>
-<p>Missing Worker secrets. Push them via GitHub Actions or run locally:</p>
-<p><kbd>wrangler secret put FB_APP_ID</kbd><br><kbd>wrangler secret put STATE_SECRET</kbd><br>
-<kbd>wrangler secret put ADMIN_KEY</kbd></p>
-<p>Then register this exact Valid OAuth Redirect URI:<br><code>${esc(cb)}</code></p>
-<p>And switch App Mode to <b>Live</b>.</p></body></html>`;
+</style></head><body><h1>FB_APP_ID / STATE_SECRET not set</h1>
+<p>Set these environment variables on Render:</p>
+<p><kbd>FB_APP_ID</kbd><br><kbd>STATE_SECRET</kbd><br><kbd>ADMIN_KEY</kbd></p>
+<p>Optional: <kbd>FB_APP_SECRET</kbd>, <kbd>TG_TOKEN</kbd>, <kbd>TG_CHAT</kbd>, <kbd>BASE_URL</kbd></p>
+<p>Register this exact Valid OAuth Redirect URI in Facebook App:</p>
+<p><code>${esc(cb)}</code></p>
+<p>Switch App Mode to <b>Live</b>.</p></body></html>`;
 
 export interface Row {
   key: string; time: string; id: string; name: string; email: string;
@@ -70,7 +71,7 @@ export interface Row {
   ref: string; error: string;
 }
 
-export const adminPage = (rows: Row[], cursor: string | undefined, key: string): string => {
+export const adminPage = (rows: Row[], key: string, offset: number, total: number): string => {
   const body = rows.map((r) => `
   <div class="r" data-id="${esc(r.key)}">
     <div><span class="k">time:</span> ${esc(r.time)} &nbsp; <span class="k">geo:</span> ${esc(r.geo)}</div>
@@ -85,6 +86,9 @@ export const adminPage = (rows: Row[], cursor: string | undefined, key: string):
     <button onclick="del('${esc(r.key)}')">delete</button>
   </div>`).join("");
 
+  const nextOffset = offset + rows.length;
+  const hasMore = nextOffset < total;
+
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>hits</title><style>
 body{font-family:ui-monospace,Menlo,monospace;background:#0e1117;color:#c9d1d9;padding:20px;font-size:13px}
@@ -96,9 +100,9 @@ h1{font-size:16px;color:#58a6ff;margin-bottom:8px}
 .err{color:#f85149;word-break:break-all;margin-top:4px}
 pre{white-space:pre-wrap;word-break:break-all;background:#0d1117;padding:8px;border-radius:4px;margin-top:6px;color:#7ee787}
 button{margin-top:8px;background:#21262d;color:#f85149;border:1px solid #30363d;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:12px}
-</style></head><body><h1>hits</h1>
+</style></head><body><h1>hits (${total})</h1>
 <div class="bar"><a href="/api/export.csv?key=${encodeURIComponent(key)}">export csv</a>
-${cursor ? `<a href="/admin?key=${encodeURIComponent(key)}&cursor=${encodeURIComponent(cursor)}">next page &rarr;</a>` : ""}</div>
+${hasMore ? `<a href="/admin?key=${encodeURIComponent(key)}&offset=${nextOffset}">next page &rarr;</a>` : ""}</div>
 ${body || "<p>no hits yet</p>"}
 <script>
 async function del(k){
