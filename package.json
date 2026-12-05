@@ -9,14 +9,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "cookie-parser": "^1.4.7",
     "express": "^4.21.2",
-    "cookie-parser": "^1.4.7"
+    "tsx": "^4.19.2"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.8",
     "@types/express": "^5.0.0",
     "@types/node": "^22.10.1",
-    "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   },
   "engines": {
