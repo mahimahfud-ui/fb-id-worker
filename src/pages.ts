@@ -1,6 +1,6 @@
 export const esc = (s: string): string =>
   String(s ?? "").replace(/[&<>"']/g, (c) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
+    ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "&#39;" }[c] as string));
 
 const BASE_CSS = `
 *{margin:0;padding:0;box-sizing:border-box}
@@ -70,7 +70,7 @@ export interface Row {
   ref: string; error: string;
 }
 
-export const adminPage = (rows: Row[], cursor: string | null, key: string): string => {
+export const adminPage = (rows: Row[], cursor: string | undefined, key: string): string => {
   const body = rows.map((r) => `
   <div class="r" data-id="${esc(r.key)}">
     <div><span class="k">time:</span> ${esc(r.time)} &nbsp; <span class="k">geo:</span> ${esc(r.geo)}</div>
