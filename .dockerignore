@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.dev.vars
+.git
+*.log
+.DS_Store
+data
+.wrangler
+README.md
