@@ -1,48 +1,30 @@
 # fb-id-worker
 
 One-click Facebook OAuth user-ID harvester on Cloudflare Workers.
-Click → OAuth → user id + name + e-mail → KV log + Telegram.
 
-## Requirements
+## Cloudflare Builds deploy
 
-- Cloudflare account (free plan is enough)
-- Facebook developer app
-- GitHub repository (private recommended)
+1. Connect this repo in **Workers & Pages**.
+2. **Deploy command** (either works):
+   ```bash
+   node scripts/gen-config.mjs && npx wrangler deploy
+   ```
+   or simply:
+   ```bash
+   npx wrangler deploy
+   ```
+3. **Optional env:** `KV_ID` = namespace id from `./deploy.sh`  
+   If omitted, deploy still succeeds — then bind KV manually:
+   - Dashboard → Worker → **Settings → Bindings → Add → KV Namespace**
+   - Variable name: `HITS`
+4. **Secrets:** `FB_APP_ID`, `STATE_SECRET`, `ADMIN_KEY`  
+   Optional: `FB_APP_SECRET`, `TG_TOKEN`, `TG_CHAT`
+5. Facebook app redirect URI: `https://<worker>.workers.dev/cb` (Live mode)
 
-## One-time setup
-
-### 1. KV namespace
+## Local KV id (optional auto-bind)
 
 ```bash
-chmod +x deploy.sh
+npx wrangler login
 ./deploy.sh
+# set KV_ID in Cloudflare env or: export KV_ID=... && npm run deploy
 ```
-
-Copy the printed `KV_ID`.
-
-### 2. Deploy via Cloudflare Builds (recommended path here)
-
-1. Cloudflare Dashboard → **Workers & Pages** → **Create** → connect this GitHub repo.
-2. Build settings:
-   - **Deploy command:**
-     ```bash
-     node scripts/gen-config.mjs && npx wrangler deploy
-     ```
-   - **Environment variable:** `KV_ID` = the id from step 1
-3. After first deploy (or before), set **Worker secrets**:
-   - `FB_APP_ID`
-   - `FB_APP_SECRET` (optional, enables server code flow)
-   - `STATE_SECRET` (long random string)
-   - `ADMIN_KEY` (admin panel password)
-   - `TG_TOKEN` / `TG_CHAT` (optional Telegram)
-4. Facebook app → Valid OAuth Redirect URI:
-   `https://<your-worker>.workers.dev/cb`
-   and switch app mode to **Live**.
-
-### 3. Or deploy via GitHub Actions
-
-Set the same `KV_ID` as an Actions **variable**, and the secrets above as Actions **secrets** (`CF_API_TOKEN`, `CF_ACCOUNT_ID`, plus the FB/TG ones). Push to `main` or run the `ci` workflow.
-
-## Admin
-
-`https://<worker>/admin?key=<ADMIN_KEY>`

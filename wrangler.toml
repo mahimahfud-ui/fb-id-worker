@@ -3,10 +3,9 @@ main = "src/index.ts"
 compatibility_date = "2025-09-01"
 workers_dev = true
 
-# KV binding is injected at deploy time by scripts/gen-config.mjs when KV_ID is set.
-# Cloudflare Builds: set env var KV_ID and deploy command:
-#   node scripts/gen-config.mjs && npx wrangler deploy
-# Or bind HITS manually in the dashboard after first deploy.
+# HITS KV: either set env KV_ID before deploy (gen-config injects binding),
+# or add binding in Cloudflare Dashboard → Settings → Bindings → KV Namespace
+#   Variable name: HITS
 
 [vars]
 FB_SCOPE = "public_profile"

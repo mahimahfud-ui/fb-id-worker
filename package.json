@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "config": "node scripts/gen-config.mjs",
-    "dev": "npm run config && wrangler dev",
-    "deploy": "node scripts/gen-config.mjs && wrangler deploy",
+    "dev": "node scripts/gen-config.mjs; wrangler dev",
+    "deploy": "node scripts/gen-config.mjs; wrangler deploy",
     "typecheck": "tsc --noEmit",
     "cf-typegen": "wrangler types"
   },

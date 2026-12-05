@@ -3,13 +3,13 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 const id = (process.env.KV_ID || "").trim();
 
 if (!/^[a-f0-9]{32}$/.test(id)) {
-  console.error(
-    "KV_ID is missing or malformed.\n" +
-    "  Cloudflare Builds: Settings → Environment variables → KV_ID\n" +
-    "  GitHub Actions  : Settings → Secrets and variables → Actions → Variables → KV_ID\n" +
-    "  Local           : export KV_ID=<id from ./deploy.sh>"
+  console.warn(
+    "[gen-config] KV_ID missing — keeping existing wrangler.toml.\n" +
+    "  Optional: set KV_ID so [[kv_namespaces]] HITS is written automatically.\n" +
+    "  Or bind HITS in Cloudflare Dashboard → Worker → Settings → Bindings.\n" +
+    "  Get an id: ./deploy.sh  (or: npx wrangler kv namespace create HITS)"
   );
-  process.exit(1);
+  process.exit(0);
 }
 
 const tpl = existsSync("wrangler.toml.example")
@@ -34,4 +34,4 @@ enabled = true
 `;
 
 writeFileSync("wrangler.toml", tpl.replaceAll("__KV_ID__", id));
-console.log("wrangler.toml generated for KV", id);
+console.log("[gen-config] wrangler.toml generated for KV", id);
