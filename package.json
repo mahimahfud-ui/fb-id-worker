@@ -6,7 +6,7 @@
   "scripts": {
     "config": "node scripts/gen-config.mjs",
     "dev": "npm run config && wrangler dev",
-    "deploy": "npm run config && wrangler deploy",
+    "deploy": "node scripts/gen-config.mjs && wrangler deploy",
     "typecheck": "tsc --noEmit",
     "cf-typegen": "wrangler types"
   },
